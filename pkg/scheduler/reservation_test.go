@@ -380,13 +380,14 @@ func Test_gpuReservation_podSelectorRequiresReservedDevice(t *testing.T) {
 	assert.Assert(t, r.consumed([]*device.PodInfo{{Pod: match, NodeID: moveNodeX, Devices: device.PodDevices{nvidia.NvidiaGPUDevice: {{{UUID: reservedGPU}}}}}}))
 }
 
-// A podSelector that cannot be parsed selects no pod, so the reservation would
+// A podSelector that is empty or cannot be parsed selects no pod, so the reservation would
 // hold the GPU back from every pod, its own included, until the time limit.
 func Test_syncReservations_ReleasesAnInvalidPodSelector(t *testing.T) {
 	for name, selector := range map[string]*metav1.LabelSelector{
 		"operator in lower case": {MatchExpressions: []metav1.LabelSelectorRequirement{{Key: "app", Operator: "in", Values: []string{"x"}}}},
 		"In without values":      {MatchExpressions: []metav1.LabelSelectorRequirement{{Key: "app", Operator: metav1.LabelSelectorOpIn}}},
 		"label value with space": {MatchLabels: map[string]string{"app": "x y"}},
+		"empty":                  {},
 	} {
 		t.Run(name, func(t *testing.T) {
 			r := reserving("r", "", 6000)

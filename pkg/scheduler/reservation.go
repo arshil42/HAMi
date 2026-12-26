@@ -20,6 +20,7 @@ import (
 	"cmp"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"slices"
 	"time"
@@ -106,7 +107,10 @@ func (r *gpuReservation) selectorError() error {
 	if r.Spec.PodUID != "" || r.Spec.PodSelector == nil {
 		return nil
 	}
-	_, err := metav1.LabelSelectorAsSelector(r.Spec.PodSelector)
+	selector, err := metav1.LabelSelectorAsSelector(r.Spec.PodSelector)
+	if err == nil && selector.Empty() {
+		return errors.New("it is empty")
+	}
 	return err
 }
 
